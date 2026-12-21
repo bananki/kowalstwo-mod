@@ -1,1 +1,8 @@
-{ "parent": "minecraft:block/cube_all", "textures": { "all": "kowalstwo:block/piec_hutniczy" } }
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "kowalstwo:block/piec_hutniczy",
+    "side": "kowalstwo:block/piec_hutniczy",
+    "front": "kowalstwo:block/piec_hutniczy"
+  }
+}
