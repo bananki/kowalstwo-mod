@@ -6,6 +6,8 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.item.Tiers;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -34,15 +36,23 @@ public class KowalstwoMod {
     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MOD_ID);
 
+    // Przedmioty
     public static final RegistryObject<Item> MLOT_KOWALSKI = ITEMS.register("mlot_kowalski",
             () -> new Item(new Item.Properties().durability(250)));
 
     public static final RegistryObject<Item> ROZGRZANA_SZTABKA = ITEMS.register("rozgrzana_sztabka",
             () -> new Item(new Item.Properties().stacksTo(16)));
 
+    public static final RegistryObject<Item> REKOJESC = ITEMS.register("rekojesc",
+            () -> new Item(new Item.Properties().stacksTo(16)));
+
     public static final RegistryObject<Item> OSTRZE_MIECZA = ITEMS.register("ostrze_miecza",
             () -> new Item(new Item.Properties().stacksTo(16)));
 
+    public static final RegistryObject<Item> KOWALSKI_MIECZ = ITEMS.register("kowalski_miecz",
+            () -> new SwordItem(Tiers.IRON, 4, -2.4F, new Item.Properties().durability(450)));
+
+    // Blok kowadła
     public static final RegistryObject<Block> KOWADLO_KOWALSKIE = BLOCKS.register("kowadlo_kowalskie",
             () -> new KowadloBlock(BlockBehaviour.Properties.of()
                     .strength(4.0F, 1200.0F)
@@ -56,15 +66,18 @@ public class KowalstwoMod {
             BLOCK_ENTITIES.register("kowadlo_kowalskie",
                     () -> BlockEntityType.Builder.of(KowadloBlockEntity::new, KOWADLO_KOWALSKIE.get()).build(null));
 
+    // Zakładka kreatywna
     public static final RegistryObject<CreativeModeTab> KOWALSTWO_TAB = CREATIVE_MODE_TABS.register("kowalstwo_tab",
             () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.kowalstwo"))
-                    .icon(() -> new ItemStack(MLOT_KOWALSKI.get()))
+                    .icon(() -> new ItemStack(KOWALSKI_MIECZ.get()))
                     .displayItems((parameters, output) -> {
                         output.accept(KOWADLO_KOWALSKIE_ITEM.get());
                         output.accept(MLOT_KOWALSKI.get());
                         output.accept(ROZGRZANA_SZTABKA.get());
+                        output.accept(REKOJESC.get());
                         output.accept(OSTRZE_MIECZA.get());
+                        output.accept(KOWALSKI_MIECZ.get());
                     }).build());
 
     public KowalstwoMod() {
