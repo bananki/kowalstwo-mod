@@ -36,7 +36,6 @@ public class KowalstwoMod {
     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MOD_ID);
 
-    // Przedmioty
     public static final RegistryObject<Item> MLOT_KOWALSKI = ITEMS.register("mlot_kowalski",
             () -> new Item(new Item.Properties().durability(250)));
 
@@ -52,7 +51,6 @@ public class KowalstwoMod {
     public static final RegistryObject<Item> KOWALSKI_MIECZ = ITEMS.register("kowalski_miecz",
             () -> new SwordItem(Tiers.IRON, 4, -2.4F, new Item.Properties().durability(450)));
 
-    // Blok kowadła
     public static final RegistryObject<Block> KOWADLO_KOWALSKIE = BLOCKS.register("kowadlo_kowalskie",
             () -> new KowadloBlock(BlockBehaviour.Properties.of()
                     .strength(4.0F, 1200.0F)
@@ -66,12 +64,25 @@ public class KowalstwoMod {
             BLOCK_ENTITIES.register("kowadlo_kowalskie",
                     () -> BlockEntityType.Builder.of(KowadloBlockEntity::new, KOWADLO_KOWALSKIE.get()).build(null));
 
-    // Zakładka kreatywna
+    public static final RegistryObject<Block> PIEC_HUTNICZY = BLOCKS.register("piec_hutniczy",
+            () -> new PiecHutniczyBlock(BlockBehaviour.Properties.of()
+                    .strength(3.5F, 600.0F)
+                    .sound(SoundType.STONE)
+                    .requiresCorrectToolForDrops()));
+
+    public static final RegistryObject<Item> PIEC_HUTNICZY_ITEM = ITEMS.register("piec_hutniczy",
+            () -> new BlockItem(PIEC_HUTNICZY.get(), new Item.Properties()));
+
+    public static final RegistryObject<BlockEntityType<PiecHutniczyBlockEntity>> PIEC_HUTNICZY_BE =
+            BLOCK_ENTITIES.register("piec_hutniczy",
+                    () -> BlockEntityType.Builder.of(PiecHutniczyBlockEntity::new, PIEC_HUTNICZY.get()).build(null));
+
     public static final RegistryObject<CreativeModeTab> KOWALSTWO_TAB = CREATIVE_MODE_TABS.register("kowalstwo_tab",
             () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.kowalstwo"))
-                    .icon(() -> new ItemStack(KOWALSKI_MIECZ.get()))
+                    .icon(() -> new ItemStack(PIEC_HUTNICZY_ITEM.get()))
                     .displayItems((parameters, output) -> {
+                        output.accept(PIEC_HUTNICZY_ITEM.get());
                         output.accept(KOWADLO_KOWALSKIE_ITEM.get());
                         output.accept(MLOT_KOWALSKI.get());
                         output.accept(ROZGRZANA_SZTABKA.get());
