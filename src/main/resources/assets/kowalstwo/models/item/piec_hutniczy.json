@@ -1,1 +1,3 @@
-{ "parent": "kowalstwo:block/piec_hutniczy" }
+{
+  "parent": "kowalstwo:block/piec_hutniczy"
+}
