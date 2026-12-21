@@ -1,1 +1,1 @@
-
+{ "parent": "minecraft:item/generated", "textures": { "layer0": "kowalstwo:item/ostrze_miecza" } }
