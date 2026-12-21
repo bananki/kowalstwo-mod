@@ -1,29 +1,97 @@
 package com.kowalstwo;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraftforge.network.NetworkHooks;
 import org.jetbrains.annotations.Nullable;
 
-public class PiecHutniczyBlock extends Block implements EntityBlock {
+public class PiecHutniczyBlock extends BaseEntityBlock {
+    public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+    public static final BooleanProperty LIT = BlockStateProperties.LIT;
+
     public PiecHutniczyBlock(Properties properties) {
         super(properties);
+        this.registerDefaultState(this.stateDefinition.any()
+                .setValue(FACING, Direction.NORTH)
+                .setValue(LIT, false));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(FACING, LIT);
+    }
+
+    @Nullable
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        return this.defaultBlockState()
+                .setValue(FACING, context.getHorizontalDirection().getOpposite())
+                .setValue(LIT, false);
+    }
+
+    @Override
+    public BlockState rotate(BlockState state, Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+    }
+
+    @Override
+    public BlockState mirror(BlockState state, Mirror mirror) {
+        return state.rotate(mirror.getRotation(state.getValue(FACING)));
+    }
+
+    @Override
+    public RenderShape getRenderShape(BlockState state) {
+        return RenderShape.MODEL;
+    }
+
+    @Override
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
+        if (state.getBlock() != newState.getBlock()) {
+            BlockEntity be = level.getBlockEntity(pos);
+            if (be instanceof PiecHutniczyBlockEntity piec) {
+                piec.drops();
+            }
+        }
+        super.onRemove(state, level, pos, newState, isMoving);
+    }
+
+    @Override
+    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
+                                 InteractionHand hand, BlockHitResult hit) {
+        if (!level.isClientSide()) {
+            BlockEntity be = level.getBlockEntity(pos);
+            if (be instanceof PiecHutniczyBlockEntity piec) {
+                NetworkHooks.openScreen((ServerPlayer) player, piec, pos);
+            } else {
+                throw new IllegalStateException("Brak BlockEntity dla Pieca Hutniczego!");
+            }
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide());
     }
 
     @Nullable
@@ -34,71 +102,50 @@ public class PiecHutniczyBlock extends Block implements EntityBlock {
 
     @Nullable
     @Override
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        if (level.isClientSide) return null;
-        return type == KowalstwoMod.PIEC_HUTNICZY_BE.get()
-                ? (lvl, pos, st, be) -> PiecHutniczyBlockEntity.tick(lvl, pos, st, (PiecHutniczyBlockEntity) be)
-                : null;
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state,
+                                                                  BlockEntityType<T> type) {
+        if (level.isClientSide()) {
+            return null;
+        }
+        return createTickerHelper(type, KowalstwoMod.PIEC_HUTNICZY_BE.get(),
+                (lvl, pos, st, be) -> be.tick(lvl, pos, st));
     }
 
     @Override
-    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
-                                 InteractionHand hand, BlockHitResult hit) {
-        if (level.isClientSide) {
-            return InteractionResult.SUCCESS;
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        if (!state.getValue(LIT)) {
+            return;
         }
 
-        BlockEntity be = level.getBlockEntity(pos);
-        if (!(be instanceof PiecHutniczyBlockEntity piec)) {
-            return InteractionResult.PASS;
+        double x = pos.getX() + 0.5D;
+        double y = pos.getY() + 0.5D;
+        double z = pos.getZ() + 0.5D;
+
+        if (random.nextDouble() < 0.25D) {
+            level.playLocalSound(x, y, z, SoundEvents.FURNACE_FIRE_CRACKLE,
+                    SoundSource.BLOCKS, 0.85F, 0.9F + random.nextFloat() * 0.2F, false);
         }
 
-        ItemStack held = player.getItemInHand(hand);
+        Direction dir = state.getValue(FACING);
+        double offset = 0.53D;
+        double spread = random.nextDouble() * 0.4D - 0.2D;
+        double px = x + (dir.getStepX() != 0 ? dir.getStepX() * offset : spread);
+        double pz = z + (dir.getStepZ() != 0 ? dir.getStepZ() * offset : spread);
+        double py = pos.getY() + 0.2D + random.nextDouble() * 0.35D;
 
-        // 1. Odbiór rozgrzanej sztabki (pustą ręką, gdy jest gotowy wynik)
-        if (held.isEmpty() && !piec.getOutputItem().isEmpty()) {
-            ItemStack taken = piec.takeOutput();
-            player.addItem(taken);
-            level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.7F, 1.2F);
-            player.displayClientMessage(Component.literal("Wyjęto Rozgrzaną Sztabkę!"), true);
-            return InteractionResult.CONSUME;
+        level.addParticle(ParticleTypes.SMOKE, px, py, pz, 0.0D, 0.02D, 0.0D);
+        level.addParticle(ParticleTypes.FLAME, px, py, pz, 0.0D, 0.01D, 0.0D);
+
+        if (random.nextInt(6) == 0) {
+            level.addParticle(ParticleTypes.LAVA, x, pos.getY() + 1.02D, z, 0.0D, 0.0D, 0.0D);
         }
 
-        // 2. Dorzucenie paliwa (węgiel / węgiel drzewny / blok węgla / blaze)
-        if (piec.addFuel(held)) {
-            level.playSound(null, pos, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 0.5F, 1.1F);
-            player.displayClientMessage(Component.literal("Dodano paliwo (" + piec.getFuel() + " ticków)."), true);
-            return InteractionResult.CONSUME;
-        }
-
-        // 3. Włożenie sztabki żelaza
-        if (held.is(Items.IRON_INGOT) && piec.insertInput(held)) {
-            level.playSound(null, pos, SoundEvents.METAL_PLACE, SoundSource.BLOCKS, 0.6F, 1.0F);
-            player.displayClientMessage(Component.literal("Włożono żelazo (" + piec.getInputItem().getCount() + ")."), true);
-            return InteractionResult.CONSUME;
-        }
-
-        // 4. Sprawdzenie stanu (pustą ręką, gdy brak wyniku)
-        if (held.isEmpty()) {
-            int pct = (piec.getProgress() * 100) / PiecHutniczyBlockEntity.COOK_TIME_TOTAL;
-            player.displayClientMessage(Component.literal(
-                    "Żelazo: " + piec.getInputItem().getCount()
-                            + " | Gotowe: " + piec.getOutputItem().getCount()
-                            + " | Postęp: " + pct + "% | Paliwo: " + piec.getFuel()
-            ), true);
-            return InteractionResult.CONSUME;
-        }
-
-        return InteractionResult.PASS;
-    }
-
-    @Override
-    public void animateTick(BlockState state, Level level, BlockPos pos, net.minecraft.util.RandomSource random) {
-        BlockEntity be = level.getBlockEntity(pos);
-        if (be instanceof PiecHutniczyBlockEntity piec && piec.getFuel() > 0 && !piec.getInputItem().isEmpty()) {
-            if (level instanceof ServerLevel) return;
-            level.addParticle(ParticleTypes.SMOKE, pos.getX() + 0.5, pos.getY() + 1.05, pos.getZ() + 0.5, 0, 0.03, 0);
-            level.addParticle(ParticleTypes.FLAME, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 0, 0.01, 0);
+        if (random.nextInt(4) == 0) {
+            level.addParticle(ParticleTypes.LARGE_SMOKE,
+                    x + (random.nextDouble() - 0.5D) * 0.3D,
+                    pos.getY() + 1.05D,
+                    z + (random.nextDouble() - 0.5D) * 0.3D,
+                    0.0D, 0.04D, 0.0D);
         }
     }
 }
