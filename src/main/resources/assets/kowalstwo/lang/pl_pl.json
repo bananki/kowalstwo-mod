@@ -1,1 +1,12 @@
-
+{
+  "block.kowalstwo.piec_hutniczy": "Piec Hutniczy",
+  "item.kowalstwo.piec_hutniczy": "Piec Hutniczy",
+  "block.kowalstwo.kowadlo_kowalskie": "Kowadło Kowalskie",
+  "item.kowalstwo.kowadlo_kowalskie": "Kowadło Kowalskie",
+  "item.kowalstwo.mlot_kowalski": "Młot Kowalski",
+  "item.kowalstwo.rozgrzana_sztabka": "Rozgrzana Sztabka Żelaza",
+  "item.kowalstwo.rekojesc": "Rękojeść",
+  "item.kowalstwo.ostrze_miecza": "Wykute Ostrze Miecza",
+  "item.kowalstwo.kowalski_miecz": "Kowalski Miecz",
+  "itemGroup.kowalstwo": "Kowalstwo"
+}
