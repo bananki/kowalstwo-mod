@@ -1,9 +1,0 @@
-{
-  "type": "minecraft:smelting",
-  "ingredient": {
-    "item": "minecraft:iron_ingot"
-  },
-  "result": "kowalstwo:rozgrzana_sztabka",
-  "experience": 0.5,
-  "cookingtime": 200
-}
