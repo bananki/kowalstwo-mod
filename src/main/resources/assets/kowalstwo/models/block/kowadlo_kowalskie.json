@@ -1,1 +1,6 @@
-{ "parent": "minecraft:block/cube_all", "textures": { "all": "kowalstwo:block/kowadlo_kowalskie" } }
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "kowalstwo:block/kowadlo_kowalskie"
+  }
+}
