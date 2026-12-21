@@ -43,6 +43,7 @@ public class KowadloBlock extends Block implements EntityBlock {
 
         ItemStack held = player.getItemInHand(hand);
 
+        // 1. Uderzenie młotem kowalskim
         if (held.is(KowalstwoMod.MLOT_KOWALSKI.get())) {
             if (!kowadlo.getStoredItem().is(KowalstwoMod.ROZGRZANA_SZTABKA.get())) {
                 player.displayClientMessage(Component.literal("Najpierw połóż Rozgrzaną Sztabkę na kowadle."), true);
@@ -69,6 +70,7 @@ public class KowadloBlock extends Block implements EntityBlock {
             return InteractionResult.CONSUME;
         }
 
+        // 2. Położenie rozgrzanej sztabki
         if (held.is(KowalstwoMod.ROZGRZANA_SZTABKA.get()) && kowadlo.getStoredItem().isEmpty()) {
             ItemStack one = held.split(1);
             kowadlo.setStoredItem(one);
@@ -77,6 +79,16 @@ public class KowadloBlock extends Block implements EntityBlock {
             return InteractionResult.CONSUME;
         }
 
+        // 2b. Złożenie miecza: kliknij Rękojeścią na kowadło, gdy leży na nim Ostrze Miecza
+        if (held.is(KowalstwoMod.REKOJESC.get()) && kowadlo.getStoredItem().is(KowalstwoMod.OSTRZE_MIECZA.get())) {
+            held.shrink(1);
+            kowadlo.setStoredItem(new ItemStack(KowalstwoMod.KOWALSKI_MIECZ.get()));
+            level.playSound(null, pos, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.9F, 1.1F);
+            player.displayClientMessage(Component.literal("Złożono Kowalski Miecz! Kliknij prawym (pustą ręką), aby odebrać."), true);
+            return InteractionResult.CONSUME;
+        }
+
+        // 3. Odebranie przedmiotu z kowadła
         if (held.isEmpty() && !kowadlo.getStoredItem().isEmpty()) {
             ItemStack output = kowadlo.getStoredItem().copy();
             kowadlo.setStoredItem(ItemStack.EMPTY);
