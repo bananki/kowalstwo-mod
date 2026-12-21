@@ -1,1 +1,11 @@
-
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "kowalstwo:ostrze_miecza" },
+    { "item": "kowalstwo:rekojesc" }
+  ],
+  "result": {
+    "item": "kowalstwo:kowalski_miecz",
+    "count": 1
+  }
+}
