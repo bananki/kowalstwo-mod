@@ -49,7 +49,7 @@ public class KowalstwoMod {
             () -> new Item(new Item.Properties().stacksTo(16)));
 
     public static final RegistryObject<Item> KOWALSKI_MIECZ = ITEMS.register("kowalski_miecz",
-            () -> new SwordItem(Tiers.IRON, 4, -2.4F, new Item.Properties().durability(450)));
+            () -> new SwordItem(Tiers.IRON, 9, -2.6F, new Item.Properties().durability(450)));
 
     public static final RegistryObject<Block> KOWADLO_KOWALSKIE = BLOCKS.register("kowadlo_kowalskie",
             () -> new KowadloBlock(BlockBehaviour.Properties.of()
