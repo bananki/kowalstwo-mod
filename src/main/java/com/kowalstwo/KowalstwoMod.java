@@ -29,12 +29,11 @@ public class KowalstwoMod {
             DeferredRegister.create(ForgeRegistries.BLOCKS, MOD_ID);
 
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
-            DeferredRegister.create(ForgeRegistries.BLOCK_ENTITIES, MOD_ID);
+            DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MOD_ID);
 
     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MOD_ID);
 
-    // Przedmioty
     public static final RegistryObject<Item> MLOT_KOWALSKI = ITEMS.register("mlot_kowalski",
             () -> new Item(new Item.Properties().durability(250)));
 
@@ -44,7 +43,6 @@ public class KowalstwoMod {
     public static final RegistryObject<Item> OSTRZE_MIECZA = ITEMS.register("ostrze_miecza",
             () -> new Item(new Item.Properties().stacksTo(16)));
 
-    // Blok kowadła
     public static final RegistryObject<Block> KOWADLO_KOWALSKIE = BLOCKS.register("kowadlo_kowalskie",
             () -> new KowadloBlock(BlockBehaviour.Properties.of()
                     .strength(4.0F, 1200.0F)
@@ -58,7 +56,6 @@ public class KowalstwoMod {
             BLOCK_ENTITIES.register("kowadlo_kowalskie",
                     () -> BlockEntityType.Builder.of(KowadloBlockEntity::new, KOWADLO_KOWALSKIE.get()).build(null));
 
-    // Zakładka kreatywna
     public static final RegistryObject<CreativeModeTab> KOWALSTWO_TAB = CREATIVE_MODE_TABS.register("kowalstwo_tab",
             () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.kowalstwo"))
