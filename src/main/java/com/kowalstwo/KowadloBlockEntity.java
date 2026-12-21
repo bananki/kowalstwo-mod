@@ -12,7 +12,7 @@ public class KowadloBlockEntity extends BlockEntity {
     public static final int REQUIRED_HITS = 4;
 
     public KowadloBlockEntity(BlockPos pos, BlockState state) {
-        super(KowaltstwoSafeRef.getType(), pos, state);
+        super(KowalstwoMod.KOWADLO_BE.get(), pos, state);
     }
 
     public ItemStack getStoredItem() {
