@@ -3,10 +3,12 @@ package com.kowalstwo;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.PickaxeItem;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.Tiers;
 import net.minecraft.world.level.block.Block;
@@ -37,7 +39,7 @@ public class KowalstwoMod {
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MOD_ID);
 
     public static final DeferredRegister<MenuType<?>> MENUS =
-            DeferredRegister.create(ForgeRegistries.MENU_TYPES, MOD_ID);
+            DeferredRegister.create(Registries.MENU_TYPES, MOD_ID);
 
     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MOD_ID);
@@ -48,14 +50,26 @@ public class KowalstwoMod {
     public static final RegistryObject<Item> ROZGRZANA_SZTABKA = ITEMS.register("rozgrzana_sztabka",
             () -> new Item(new Item.Properties().stacksTo(16)));
 
+    public static final RegistryObject<Item> STALOWA_SZTABKA = ITEMS.register("stalowa_sztabka",
+            () -> new Item(new Item.Properties().stacksTo(16)));
+
     public static final RegistryObject<Item> REKOJESC = ITEMS.register("rekojesc",
             () -> new Item(new Item.Properties().stacksTo(16)));
 
     public static final RegistryObject<Item> OSTRZE_MIECZA = ITEMS.register("ostrze_miecza",
             () -> new Item(new Item.Properties().stacksTo(16)));
 
+    public static final RegistryObject<Item> HARTOWANE_OSTRZE = ITEMS.register("hartowane_ostrze",
+            () -> new Item(new Item.Properties().stacksTo(16)));
+
     public static final RegistryObject<Item> KOWALSKI_MIECZ = ITEMS.register("kowalski_miecz",
             () -> new SwordItem(Tiers.IRON, 9, -2.6F, new Item.Properties().durability(450)));
+
+    public static final RegistryObject<Item> TOPOR_KOWALSKI = ITEMS.register("topor_kowalski",
+            () -> new AxeItem(Tiers.IRON, 10.0F, -3.0F, new Item.Properties().durability(520)));
+
+    public static final RegistryObject<Item> KILOF_KOWALSKI = ITEMS.register("kilof_kowalski",
+            () -> new PickaxeItem(Tiers.IRON, 4, -2.8F, new Item.Properties().durability(560)));
 
     public static final RegistryObject<Block> KOWADLO_KOWALSKIE = BLOCKS.register("kowadlo_kowalskie",
             () -> new KowadloBlock(BlockBehaviour.Properties.of()
@@ -96,9 +110,13 @@ public class KowalstwoMod {
                         output.accept(KOWADLO_KOWALSKIE_ITEM.get());
                         output.accept(MLOT_KOWALSKI.get());
                         output.accept(ROZGRZANA_SZTABKA.get());
+                        output.accept(STALOWA_SZTABKA.get());
                         output.accept(REKOJESC.get());
                         output.accept(OSTRZE_MIECZA.get());
+                        output.accept(HARTOWANE_OSTRZE.get());
                         output.accept(KOWALSKI_MIECZ.get());
+                        output.accept(TOPOR_KOWALSKI.get());
+                        output.accept(KILOF_KOWALSKI.get());
                     }).build());
 
     public KowalstwoMod() {
@@ -110,6 +128,7 @@ public class KowalstwoMod {
         CREATIVE_MODE_TABS.register(modEventBus);
         modEventBus.addListener(this::onRegisterRenderers);
         MinecraftForge.EVENT_BUS.register(this);
+        MinecraftForge.EVENT_BUS.register(new HartowanieEvents());
     }
 
     private void onRegisterRenderers(final EntityRenderersEvent.RegisterRenderers event) {
