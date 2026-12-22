@@ -2,6 +2,9 @@ package com.kowalstwo;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.Containers;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
@@ -20,7 +23,13 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 public class PiecHutniczyBlockEntity extends BlockEntity {
-    private final ItemStackHandler itemHandler = new ItemStackHandler(3);
+    private final ItemStackHandler itemHandler = new ItemStackHandler(3) {
+        @Override
+        protected void onContentsChanged(int slot) {
+            setChanged();
+            syncToClient();
+        }
+    };
     private LazyOptional<IItemHandler> lazyItemHandler = LazyOptional.empty();
 
     private int progress = 0;
@@ -31,17 +40,27 @@ public class PiecHutniczyBlockEntity extends BlockEntity {
         super(KowalstwoMod.PIEC_HUTNICZY_BE.get(), pos, state);
     }
 
+    public ItemStack getInputItem() {
+        return itemHandler.getStackInSlot(0);
+    }
+
+    private void syncToClient() {
+        if (level != null && !level.isClientSide) {
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+        }
+    }
+
     public boolean insertInput(ItemStack held) {
         ItemStack current = itemHandler.getStackInSlot(0);
         if (current.isEmpty()) {
             itemHandler.setStackInSlot(0, held.split(1));
-            setChanged();
             return true;
         }
         if (ItemStack.isSameItemSameTags(current, held) && current.getCount() < current.getMaxStackSize()) {
             current.grow(1);
             held.shrink(1);
             setChanged();
+            syncToClient();
             return true;
         }
         return false;
@@ -51,13 +70,13 @@ public class PiecHutniczyBlockEntity extends BlockEntity {
         ItemStack current = itemHandler.getStackInSlot(1);
         if (current.isEmpty()) {
             itemHandler.setStackInSlot(1, held.split(1));
-            setChanged();
             return true;
         }
         if (ItemStack.isSameItemSameTags(current, held) && current.getCount() < current.getMaxStackSize()) {
             current.grow(1);
             held.shrink(1);
             setChanged();
+            syncToClient();
             return true;
         }
         return false;
@@ -70,7 +89,6 @@ public class PiecHutniczyBlockEntity extends BlockEntity {
         }
         ItemStack copy = output.copy();
         itemHandler.setStackInSlot(2, ItemStack.EMPTY);
-        setChanged();
         return copy;
     }
 
@@ -80,6 +98,16 @@ public class PiecHutniczyBlockEntity extends BlockEntity {
         int out = itemHandler.getStackInSlot(2).getCount();
         int pct = (progress * 100) / maxProgress;
         return "Żelazo: " + in + " | Paliwo: " + fuel + " | Gotowe: " + out + " | Postęp: " + pct + "%";
+    }
+
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    @Override
+    public CompoundTag getUpdateTag() {
+        return saveWithoutMetadata();
     }
 
     @Override
