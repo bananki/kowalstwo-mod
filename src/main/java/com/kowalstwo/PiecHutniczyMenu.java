@@ -26,7 +26,6 @@ public class PiecHutniczyMenu extends AbstractContainerMenu {
 
     public PiecHutniczyMenu(int containerId, Inventory inv, BlockEntity entity, ContainerData data) {
         super(KowalstwoMod.PIEC_HUTNICZY_MENU.get(), containerId);
-        checkContainerSize(inv, 3);
         this.blockEntity = (PiecHutniczyBlockEntity) entity;
         this.level = inv.player.level();
         this.data = data;
@@ -106,7 +105,7 @@ public class PiecHutniczyMenu extends AbstractContainerMenu {
     @Override
     public boolean stillValid(Player player) {
         return stillValid(ContainerLevelAccess.create(level, blockEntity.getBlockPos()),
-                player, KowalstwoMod.PIEC_HUTNICZY_BLOCK.get());
+                player, KowalstwoMod.PIEC_HUTNICZY.get());
     }
 
     private void addPlayerInventory(Inventory playerInventory) {
