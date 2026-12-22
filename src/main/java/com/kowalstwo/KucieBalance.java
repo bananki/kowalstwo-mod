@@ -40,7 +40,7 @@ public final class KucieBalance {
             return new ItemStack(KowalstwoMod.KOWALSKI_MIECZ.get());
         }
         if (input.is(KowalstwoMod.STALOWA_SZTABKA.get())) {
-            return new ItemStack(KowalstwoMod.TOPOR_KOWALSKI.get());
+            return new ItemStack(KowalstwoMod.STALOWY_MIECZ.get());
         }
         return ItemStack.EMPTY;
     }
