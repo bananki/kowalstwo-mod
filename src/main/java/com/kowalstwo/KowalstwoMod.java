@@ -1,7 +1,9 @@
 package com.kowalstwo;
 
+import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
@@ -13,8 +15,10 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.common.extensions.IForgeMenuType;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -32,6 +36,9 @@ public class KowalstwoMod {
 
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MOD_ID);
+
+    public static final DeferredRegister<MenuType<?>> MENUS =
+            DeferredRegister.create(ForgeRegistries.MENU_TYPES, MOD_ID);
 
     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MOD_ID);
@@ -77,6 +84,10 @@ public class KowalstwoMod {
             BLOCK_ENTITIES.register("piec_hutniczy",
                     () -> BlockEntityType.Builder.of(PiecHutniczyBlockEntity::new, PIEC_HUTNICZY.get()).build(null));
 
+    public static final RegistryObject<MenuType<PiecHutniczyMenu>> PIEC_HUTNICZY_MENU =
+            MENUS.register("piec_hutniczy_menu",
+                    () -> IForgeMenuType.create(PiecHutniczyMenu::new));
+
     public static final RegistryObject<CreativeModeTab> KOWALSTWO_TAB = CREATIVE_MODE_TABS.register("kowalstwo_tab",
             () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.kowalstwo"))
@@ -96,7 +107,13 @@ public class KowalstwoMod {
         BLOCKS.register(modEventBus);
         ITEMS.register(modEventBus);
         BLOCK_ENTITIES.register(modEventBus);
+        MENUS.register(modEventBus);
         CREATIVE_MODE_TABS.register(modEventBus);
+        modEventBus.addListener(this::onClientSetup);
         MinecraftForge.EVENT_BUS.register(this);
+    }
+
+    private void onClientSetup(final FMLClientSetupEvent event) {
+        event.enqueueWork(() -> MenuScreens.register(PIEC_HUTNICZY_MENU.get(), PiecHutniczyScreen::new));
     }
 }
