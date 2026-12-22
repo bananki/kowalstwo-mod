@@ -65,7 +65,7 @@ public class KowadloBlock extends Block implements EntityBlock {
                 level.playSound(null, pos, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 0.7F, 1.4F);
                 player.displayClientMessage(Component.literal("Wykuto Ostrze Miecza! Kliknij prawym (pustą ręką), aby odebrać."), true);
             } else {
-                player.displayClientMessage(Component.literal("Kucie: " + kowadlo.getHits() + "/" + KowadloBlockEntity.REQUIRED_HITS), true);
+                player.displayClientMessage(Component.literal("Kucie: " + kowadlo.getHits() + "/" + kowadlo.getRequiredHits()), true);
             }
             return InteractionResult.CONSUME;
         }
