@@ -1,1 +1,6 @@
-
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "kowalstwo:item/hartowane_ostrze"
+  }
+}
