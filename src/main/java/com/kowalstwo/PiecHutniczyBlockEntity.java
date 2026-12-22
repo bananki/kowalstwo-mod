@@ -2,14 +2,8 @@ package com.kowalstwo;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.Containers;
-import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleContainer;
-import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -25,53 +19,67 @@ import net.minecraftforge.items.ItemStackHandler;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-public class PiecHutniczyBlockEntity extends BlockEntity implements MenuProvider {
+public class PiecHutniczyBlockEntity extends BlockEntity {
     private final ItemStackHandler itemHandler = new ItemStackHandler(3);
     private LazyOptional<IItemHandler> lazyItemHandler = LazyOptional.empty();
 
-    protected final ContainerData data;
     private int progress = 0;
     private int maxProgress = 100;
     private int burnTime = 0;
 
     public PiecHutniczyBlockEntity(BlockPos pos, BlockState state) {
         super(KowalstwoMod.PIEC_HUTNICZY_BE.get(), pos, state);
-        this.data = new ContainerData() {
-            @Override
-            public int get(int index) {
-                return switch (index) {
-                    case 0 -> PiecHutniczyBlockEntity.this.progress;
-                    case 1 -> PiecHutniczyBlockEntity.this.burnTime;
-                    case 2 -> PiecHutniczyBlockEntity.this.maxProgress;
-                    default -> 0;
-                };
-            }
-
-            @Override
-            public void set(int index, int value) {
-                switch (index) {
-                    case 0 -> PiecHutniczyBlockEntity.this.progress = value;
-                    case 1 -> PiecHutniczyBlockEntity.this.burnTime = value;
-                    case 2 -> PiecHutniczyBlockEntity.this.maxProgress = value;
-                }
-            }
-
-            @Override
-            public int getCount() {
-                return 3;
-            }
-        };
     }
 
-    @Override
-    public Component getDisplayName() {
-        return Component.translatable("block.kowalstwo.piec_hutniczy");
+    public boolean insertInput(ItemStack held) {
+        ItemStack current = itemHandler.getStackInSlot(0);
+        if (current.isEmpty()) {
+            itemHandler.setStackInSlot(0, held.split(1));
+            setChanged();
+            return true;
+        }
+        if (ItemStack.isSameItemSameTags(current, held) && current.getCount() < current.getMaxStackSize()) {
+            current.grow(1);
+            held.shrink(1);
+            setChanged();
+            return true;
+        }
+        return false;
     }
 
-    @Nullable
-    @Override
-    public AbstractContainerMenu createMenu(int id, Inventory playerInventory, Player player) {
-        return new PiecHutniczyMenu(id, playerInventory, this, this.data);
+    public boolean insertFuel(ItemStack held) {
+        ItemStack current = itemHandler.getStackInSlot(1);
+        if (current.isEmpty()) {
+            itemHandler.setStackInSlot(1, held.split(1));
+            setChanged();
+            return true;
+        }
+        if (ItemStack.isSameItemSameTags(current, held) && current.getCount() < current.getMaxStackSize()) {
+            current.grow(1);
+            held.shrink(1);
+            setChanged();
+            return true;
+        }
+        return false;
+    }
+
+    public ItemStack takeOutput() {
+        ItemStack output = itemHandler.getStackInSlot(2);
+        if (output.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack copy = output.copy();
+        itemHandler.setStackInSlot(2, ItemStack.EMPTY);
+        setChanged();
+        return copy;
+    }
+
+    public String getStatusText() {
+        int in = itemHandler.getStackInSlot(0).getCount();
+        int fuel = itemHandler.getStackInSlot(1).getCount();
+        int out = itemHandler.getStackInSlot(2).getCount();
+        int pct = (progress * 100) / maxProgress;
+        return "Żelazo: " + in + " | Paliwo: " + fuel + " | Gotowe: " + out + " | Postęp: " + pct + "%";
     }
 
     @Override
