@@ -11,7 +11,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 public class PiecHutniczyBlockEntityRenderer implements BlockEntityRenderer<PiecHutniczyBlockEntity> {
@@ -30,25 +29,23 @@ public class PiecHutniczyBlockEntityRenderer implements BlockEntityRenderer<Piec
         boolean isLit = be.getBlockState().hasProperty(BlockStateProperties.LIT)
                 && be.getBlockState().getValue(BlockStateProperties.LIT);
 
-        int light = isLit
-                ? LightTexture.pack(15, 15)
-                : (level != null
-                        ? LightTexture.pack(
-                                level.getBrightness(LightLayer.BLOCK, be.getBlockPos()),
-                                level.getBrightness(LightLayer.SKY, be.getBlockPos()))
-                        : packedLight);
-
         Direction facing = be.getBlockState().hasProperty(BlockStateProperties.HORIZONTAL_FACING)
                 ? be.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING)
                 : Direction.NORTH;
 
+        float bob = isLit
+                ? (float) Math.sin((level != null ? level.getGameTime() + partialTick : 0.0F) * 0.35F) * 0.025F
+                : 0.0F;
+
+        int light = isLit ? LightTexture.pack(15, 15) : LightTexture.pack(13, 13);
+
         poseStack.pushPose();
-        // Wysunięcie lekko do przodu/góry, żeby było widać w palenisku/otworze pieca
-        poseStack.translate(0.5D, 0.42D, 0.5D);
+        // Wyraźnie nad/przed piecem, żeby było od razu czytelne z daleka
+        poseStack.translate(0.5D, 1.06D + bob, 0.5D);
         poseStack.mulPose(Axis.YP.rotationDegrees(-facing.toYRot()));
-        poseStack.translate(0.0D, 0.0D, 0.34D);
+        poseStack.translate(0.0D, 0.0D, 0.08D);
         poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
-        poseStack.scale(0.45F, 0.45F, 0.45F);
+        poseStack.scale(0.68F, 0.68F, 0.68F);
 
         Minecraft.getInstance().getItemRenderer()
                 .renderStatic(input, ItemDisplayContext.FIXED, light, packedOverlay, poseStack, buffer, level, 0);
