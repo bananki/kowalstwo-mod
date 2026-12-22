@@ -1,6 +1,5 @@
 package com.kowalstwo;
 
-import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.MenuType;
@@ -14,11 +13,11 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.extensions.IForgeMenuType;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -109,11 +108,11 @@ public class KowalstwoMod {
         BLOCK_ENTITIES.register(modEventBus);
         MENUS.register(modEventBus);
         CREATIVE_MODE_TABS.register(modEventBus);
-        modEventBus.addListener(this::onClientSetup);
+        modEventBus.addListener(this::onRegisterRenderers);
         MinecraftForge.EVENT_BUS.register(this);
     }
 
-    private void onClientSetup(final FMLClientSetupEvent event) {
-        event.enqueueWork(() -> MenuScreens.register(PIEC_HUTNICZY_MENU.get(), PiecHutniczyScreen::new));
+    private void onRegisterRenderers(final EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(KOWADLO_BE.get(), KowadloBlockEntityRenderer::new);
     }
 }
