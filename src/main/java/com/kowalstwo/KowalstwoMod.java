@@ -114,5 +114,6 @@ public class KowalstwoMod {
 
     private void onRegisterRenderers(final EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(KOWADLO_BE.get(), KowadloBlockEntityRenderer::new);
+        event.registerBlockEntityRenderer(PIEC_HUTNICZY_BE.get(), PiecHutniczyBlockEntityRenderer::new);
     }
 }
