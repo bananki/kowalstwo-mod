@@ -1,1 +1,10 @@
+{
+  "block.kowalstwo.piec_hutniczy": "Smeltery",
+  "block.kowalstwo.kowadlo": "Smithing Anvil",
 
+  "item.kowalstwo.rozgrzana_sztabka": "Heated Ingot",
+  "item.kowalstwo.mlot_kowalski": "Smithing Hammer",
+  "item.kowalstwo.rekojesc": "Hilt",
+  "item.kowalstwo.ostrze_miecza": "Sword Blade",
+  "item.kowalstwo.kowalski_miecz": "Smith's Sword"
+}
