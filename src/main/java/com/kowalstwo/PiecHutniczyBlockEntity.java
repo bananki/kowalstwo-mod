@@ -9,6 +9,7 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -27,12 +28,38 @@ public class PiecHutniczyBlockEntity extends BlockEntity implements MenuProvider
     private final ItemStackHandler itemHandler = new ItemStackHandler(3);
     private LazyOptional<IItemHandler> lazyItemHandler = LazyOptional.empty();
 
+    protected final ContainerData data;
     private int progress = 0;
     private int maxProgress = 100;
     private int burnTime = 0;
 
     public PiecHutniczyBlockEntity(BlockPos pos, BlockState state) {
         super(KowalstwoMod.PIEC_HUTNICZY_BE.get(), pos, state);
+        this.data = new ContainerData() {
+            @Override
+            public int get(int index) {
+                return switch (index) {
+                    case 0 -> PiecHutniczyBlockEntity.this.progress;
+                    case 1 -> PiecHutniczyBlockEntity.this.burnTime;
+                    case 2 -> PiecHutniczyBlockEntity.this.maxProgress;
+                    default -> 0;
+                };
+            }
+
+            @Override
+            public void set(int index, int value) {
+                switch (index) {
+                    case 0 -> PiecHutniczyBlockEntity.this.progress = value;
+                    case 1 -> PiecHutniczyBlockEntity.this.burnTime = value;
+                    case 2 -> PiecHutniczyBlockEntity.this.maxProgress = value;
+                }
+            }
+
+            @Override
+            public int getCount() {
+                return 3;
+            }
+        };
     }
 
     @Override
@@ -43,8 +70,7 @@ public class PiecHutniczyBlockEntity extends BlockEntity implements MenuProvider
     @Nullable
     @Override
     public AbstractContainerMenu createMenu(int id, Inventory playerInventory, Player player) {
-        // Podmień na swoją klasę Menu, jeśli już ją masz (np. PiecHutniczyMenu)
-        return null;
+        return new PiecHutniczyMenu(id, playerInventory, this, this.data);
     }
 
     @Override
@@ -108,7 +134,7 @@ public class PiecHutniczyBlockEntity extends BlockEntity implements MenuProvider
             }
         }
 
-        if (isLit) {
+        if (isLit && !be.itemHandler.getStackInSlot(0).isEmpty()) {
             be.progress++;
             if (be.progress >= be.maxProgress) {
                 be.progress = 0;
