@@ -1,6 +1,7 @@
 package com.kowalstwo;
 
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.Tiers;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -13,11 +14,11 @@ public final class ModTiers {
     public static final Tier STEEL = TierSortingRegistry.registerTier(
             new ForgeTier(
                     3,          // harvestLevel (jak diament)
-                    920,        // durability
-                    7.2F,       // mining speed (szybciej niż żelazo 6.0F)
-                    2.6F,       // attackDamageBonus
-                    16,         // enchantmentValue
-                    net.minecraft.tags.BlockTags.NEEDS_DIAMOND_TOOL,
+                    1150,       // durability
+                    11.5F,      // mining speed (szybciej niż żelazo 6.0F i diament 8.0F)
+                    2.6F,       // attackDamageBonus (1 + 2.6 + 9 = 12.6 -> ~13 na mieczu)
+                    18,         // enchantmentValue
+                    BlockTags.NEEDS_DIAMOND_TOOL,
                     () -> Ingredient.of(KowalstwoMod.STALOWA_SZTABKA.get())
             ),
             new ResourceLocation(KowalstwoMod.MOD_ID, "steel"),
