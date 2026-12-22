@@ -1,10 +1,14 @@
 package com.kowalstwo;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -35,16 +39,37 @@ public class KowadloBlockEntity extends BlockEntity {
     }
 
     public int getRequiredHits() {
-        ItemStack targetResult = new ItemStack(KowalstwoMod.OSTRZE_MIECZA.get());
-        return KucieBalance.getRequiredHits(targetResult);
+        if (storedItem.isEmpty()) {
+            return KucieBalance.getRequiredHits(ItemStack.EMPTY);
+        }
+        return KucieBalance.getRequiredHits(storedItem);
     }
 
     public boolean addHit() {
         this.hits++;
         setChanged();
+
         if (level != null && !level.isClientSide) {
+            if (level instanceof ServerLevel serverLevel) {
+                serverLevel.sendParticles(
+                        ParticleTypes.CRIT,
+                        worldPosition.getX() + 0.5D,
+                        worldPosition.getY() + 1.05D,
+                        worldPosition.getZ() + 0.5D,
+                        10, 0.22D, 0.12D, 0.22D, 0.18D
+                );
+                serverLevel.sendParticles(
+                        ParticleTypes.FLAME,
+                        worldPosition.getX() + 0.5D,
+                        worldPosition.getY() + 1.02D,
+                        worldPosition.getZ() + 0.5D,
+                        5, 0.15D, 0.08D, 0.15D, 0.02D
+                );
+            }
+            level.playSound(null, worldPosition, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 0.75F, 1.15F + (hits * 0.06F));
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
         }
+
         return this.hits >= getRequiredHits();
     }
 
