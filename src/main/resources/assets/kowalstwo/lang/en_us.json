@@ -1,1 +1,16 @@
-
+{
+  "itemGroup.kowalstwo": "Smithing",
+  "item.kowalstwo.mlot_kowalski": "Smithing Hammer",
+  "item.kowalstwo.rozgrzana_sztabka": "Heated Ingot",
+  "item.kowalstwo.stalowa_sztabka": "Steel Ingot",
+  "item.kowalstwo.rekojesc": "Hilt",
+  "item.kowalstwo.ostrze_miecza": "Sword Blade",
+  "item.kowalstwo.hartowane_ostrze": "Quenched Blade",
+  "item.kowalstwo.kowalski_miecz": "Smith's Sword",
+  "item.kowalstwo.topor_kowalski": "Smith's Axe",
+  "item.kowalstwo.kilof_kowalski": "Smith's Pickaxe",
+  "block.kowalstwo.kowadlo_kowalskie": "Smithing Anvil",
+  "block.kowalstwo.piec_hutniczy": "Smeltery",
+  "message.kowalstwo.placed_ingot": "Placed ingot. Strike it with a Smithing Hammer!",
+  "message.kowalstwo.quenched": "Quenched in water."
+}
