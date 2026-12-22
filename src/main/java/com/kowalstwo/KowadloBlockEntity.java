@@ -9,7 +9,6 @@ import net.minecraft.world.level.block.state.BlockState;
 public class KowadloBlockEntity extends BlockEntity {
     private ItemStack storedItem = ItemStack.EMPTY;
     private int hits = 0;
-    public static final int REQUIRED_HITS = 4;
 
     public KowadloBlockEntity(BlockPos pos, BlockState state) {
         super(KowalstwoMod.KOWADLO_BE.get(), pos, state);
@@ -29,10 +28,15 @@ public class KowadloBlockEntity extends BlockEntity {
         return hits;
     }
 
+    public int getRequiredHits() {
+        ItemStack targetResult = new ItemStack(KowalstwoMod.OSTRZE_MIECZA.get());
+        return KucieBalance.getRequiredHits(targetResult);
+    }
+
     public boolean addHit() {
         this.hits++;
         setChanged();
-        return this.hits >= REQUIRED_HITS;
+        return this.hits >= getRequiredHits();
     }
 
     @Override
