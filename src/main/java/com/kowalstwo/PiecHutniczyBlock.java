@@ -3,14 +3,15 @@ package com.kowalstwo;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
@@ -27,7 +28,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraftforge.network.NetworkHooks;
+import net.minecraftforge.common.ForgeHooks;
 import org.jetbrains.annotations.Nullable;
 
 public class PiecHutniczyBlock extends BaseEntityBlock {
@@ -83,15 +84,44 @@ public class PiecHutniczyBlock extends BaseEntityBlock {
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
                                  InteractionHand hand, BlockHitResult hit) {
-        if (!level.isClientSide()) {
-            BlockEntity be = level.getBlockEntity(pos);
-            if (be instanceof MenuProvider provider) {
-                NetworkHooks.openScreen((ServerPlayer) player, provider, pos);
-            } else {
-                throw new IllegalStateException("Brak MenuProvider dla Pieca Hutniczego!");
+        if (level.isClientSide()) {
+            return InteractionResult.SUCCESS;
+        }
+
+        BlockEntity be = level.getBlockEntity(pos);
+        if (!(be instanceof PiecHutniczyBlockEntity piec)) {
+            return InteractionResult.PASS;
+        }
+
+        ItemStack held = player.getItemInHand(hand);
+
+        // 1. Najpierw odbierz gotowy wynik, jeśli jest i gracz ma pustą rękę lub shift
+        if (player.isShiftKeyDown() || held.isEmpty()) {
+            ItemStack taken = piec.takeOutput();
+            if (!taken.isEmpty()) {
+                if (!player.getInventory().add(taken)) {
+                    player.drop(taken, false);
+                }
+                player.displayClientMessage(Component.literal("Odebrano: " + taken.getCount() + "x rozgrzana sztabka"), true);
+                return InteractionResult.CONSUME;
             }
         }
-        return InteractionResult.sidedSuccess(level.isClientSide());
+
+        // 2. Wrzucanie sztabki żelaza
+        if (held.is(Items.IRON_INGOT) && piec.insertInput(held)) {
+            player.displayClientMessage(Component.literal("Wrzucono żelazo do pieca"), true);
+            return InteractionResult.CONSUME;
+        }
+
+        // 3. Wrzucanie paliwa
+        if (ForgeHooks.getBurnTime(held, null) > 0 && piec.insertFuel(held)) {
+            player.displayClientMessage(Component.literal("Wrzucono paliwo do pieca"), true);
+            return InteractionResult.CONSUME;
+        }
+
+        // 4. Status pieca
+        player.displayClientMessage(Component.literal(piec.getStatusText()), true);
+        return InteractionResult.CONSUME;
     }
 
     @Nullable
@@ -138,14 +168,6 @@ public class PiecHutniczyBlock extends BaseEntityBlock {
 
         if (random.nextInt(6) == 0) {
             level.addParticle(ParticleTypes.LAVA, x, pos.getY() + 1.02D, z, 0.0D, 0.0D, 0.0D);
-        }
-
-        if (random.nextInt(4) == 0) {
-            level.addParticle(ParticleTypes.LARGE_SMOKE,
-                    x + (random.nextDouble() - 0.5D) * 0.3D,
-                    pos.getY() + 1.05D,
-                    z + (random.nextDouble() - 0.5D) * 0.3D,
-                    0.0D, 0.04D, 0.0D);
         }
     }
 }
