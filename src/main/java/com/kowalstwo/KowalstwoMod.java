@@ -66,15 +66,15 @@ public class KowalstwoMod {
     public static final RegistryObject<Item> KILOF_KOWALSKI = ITEMS.register("kilof_kowalski",
             () -> new PickaxeItem(Tiers.IRON, 4, -2.8F, new Item.Properties().durability(560)));
 
-    // Nowy komplet ze stali (ModTiers.STEEL)
+    // Stalowy komplet: ~13 dmg i 1.2 attack speed na mieczu, szybsze kopanie/ścinanie
     public static final RegistryObject<Item> STALOWY_MIECZ = ITEMS.register("stalowy_miecz",
-            () -> new SwordItem(ModTiers.STEEL, 4, -2.4F, new Item.Properties()));
+            () -> new SwordItem(ModTiers.STEEL, 9, -2.8F, new Item.Properties().durability(1150)));
 
     public static final RegistryObject<Item> STALOWY_KILOF = ITEMS.register("stalowy_kilof",
-            () -> new PickaxeItem(ModTiers.STEEL, 2, -2.8F, new Item.Properties()));
+            () -> new PickaxeItem(ModTiers.STEEL, 3, -2.6F, new Item.Properties().durability(1250)));
 
     public static final RegistryObject<Item> STALOWA_SIEKIERA = ITEMS.register("stalowa_siekiera",
-            () -> new AxeItem(ModTiers.STEEL, 6.0F, -3.0F, new Item.Properties()));
+            () -> new AxeItem(ModTiers.STEEL, 7.5F, -2.8F, new Item.Properties().durability(1300)));
 
     public static final RegistryObject<Block> KOWADLO_KOWALSKIE = BLOCKS.register("kowadlo_kowalskie",
             () -> new KowadloBlock(BlockBehaviour.Properties.of()
