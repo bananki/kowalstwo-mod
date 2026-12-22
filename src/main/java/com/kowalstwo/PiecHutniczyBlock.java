@@ -7,9 +7,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
@@ -74,7 +74,7 @@ public class PiecHutniczyBlock extends BaseEntityBlock {
         if (state.getBlock() != newState.getBlock()) {
             BlockEntity be = level.getBlockEntity(pos);
             if (be instanceof PiecHutniczyBlockEntity piec) {
-                piec.drops();
+                piec.onRemoved(level, pos);
             }
         }
         super.onRemove(state, level, pos, newState, isMoving);
@@ -85,10 +85,10 @@ public class PiecHutniczyBlock extends BaseEntityBlock {
                                  InteractionHand hand, BlockHitResult hit) {
         if (!level.isClientSide()) {
             BlockEntity be = level.getBlockEntity(pos);
-            if (be instanceof PiecHutniczyBlockEntity piec) {
-                NetworkHooks.openScreen((ServerPlayer) player, piec, pos);
+            if (be instanceof MenuProvider provider) {
+                NetworkHooks.openScreen((ServerPlayer) player, provider, pos);
             } else {
-                throw new IllegalStateException("Brak BlockEntity dla Pieca Hutniczego!");
+                throw new IllegalStateException("Brak MenuProvider dla Pieca Hutniczego!");
             }
         }
         return InteractionResult.sidedSuccess(level.isClientSide());
@@ -108,7 +108,7 @@ public class PiecHutniczyBlock extends BaseEntityBlock {
             return null;
         }
         return createTickerHelper(type, KowalstwoMod.PIEC_HUTNICZY_BE.get(),
-                (lvl, pos, st, be) -> be.tick(lvl, pos, st));
+                PiecHutniczyBlockEntity::tick);
     }
 
     @Override
