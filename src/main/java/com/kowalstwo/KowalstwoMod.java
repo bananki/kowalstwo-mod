@@ -66,6 +66,16 @@ public class KowalstwoMod {
     public static final RegistryObject<Item> KILOF_KOWALSKI = ITEMS.register("kilof_kowalski",
             () -> new PickaxeItem(Tiers.IRON, 4, -2.8F, new Item.Properties().durability(560)));
 
+    // Nowy komplet ze stali (ModTiers.STEEL)
+    public static final RegistryObject<Item> STALOWY_MIECZ = ITEMS.register("stalowy_miecz",
+            () -> new SwordItem(ModTiers.STEEL, 4, -2.4F, new Item.Properties()));
+
+    public static final RegistryObject<Item> STALOWY_KILOF = ITEMS.register("stalowy_kilof",
+            () -> new PickaxeItem(ModTiers.STEEL, 2, -2.8F, new Item.Properties()));
+
+    public static final RegistryObject<Item> STALOWA_SIEKIERA = ITEMS.register("stalowa_siekiera",
+            () -> new AxeItem(ModTiers.STEEL, 6.0F, -3.0F, new Item.Properties()));
+
     public static final RegistryObject<Block> KOWADLO_KOWALSKIE = BLOCKS.register("kowadlo_kowalskie",
             () -> new KowadloBlock(BlockBehaviour.Properties.of()
                     .strength(4.0F, 1200.0F)
@@ -108,6 +118,9 @@ public class KowalstwoMod {
                         output.accept(KOWALSKI_MIECZ.get());
                         output.accept(TOPOR_KOWALSKI.get());
                         output.accept(KILOF_KOWALSKI.get());
+                        output.accept(STALOWY_MIECZ.get());
+                        output.accept(STALOWY_KILOF.get());
+                        output.accept(STALOWA_SIEKIERA.get());
                     }).build());
 
     public KowalstwoMod() {
