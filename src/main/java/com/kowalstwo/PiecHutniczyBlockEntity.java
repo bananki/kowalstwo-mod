@@ -2,127 +2,125 @@ package com.kowalstwo;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.Containers;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraftforge.common.ForgeHooks;
+import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.common.util.LazyOptional;
+import net.minecraftforge.items.IItemHandler;
+import net.minecraftforge.items.ItemStackHandler;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-public class PiecHutniczyBlockEntity extends BlockEntity {
-    public static final int COOK_TIME_TOTAL = 200; // 10 sekund
+public class PiecHutniczyBlockEntity extends BlockEntity implements MenuProvider {
+    private final ItemStackHandler itemHandler = new ItemStackHandler(3);
+    private LazyOptional<IItemHandler> lazyItemHandler = LazyOptional.empty();
 
-    private ItemStack inputItem = ItemStack.EMPTY;
-    private ItemStack outputItem = ItemStack.EMPTY;
-    private int fuel = 0;
     private int progress = 0;
+    private int maxProgress = 100;
+    private int burnTime = 0;
 
     public PiecHutniczyBlockEntity(BlockPos pos, BlockState state) {
         super(KowalstwoMod.PIEC_HUTNICZY_BE.get(), pos, state);
     }
 
-    public ItemStack getInputItem() {
-        return inputItem;
+    @Override
+    public Component getDisplayName() {
+        return Component.translatable("block.kowalstwo.piec_hutniczy");
     }
 
-    public ItemStack getOutputItem() {
-        return outputItem;
+    @Nullable
+    @Override
+    public AbstractContainerMenu createMenu(int id, Inventory playerInventory, Player player) {
+        // Podmień na swoją klasę Menu, jeśli już ją masz (np. PiecHutniczyMenu)
+        return null;
     }
 
-    public int getFuel() {
-        return fuel;
-    }
-
-    public int getProgress() {
-        return progress;
-    }
-
-    public boolean addFuel(ItemStack held) {
-        int add = 0;
-        if (held.is(Items.COAL)) add = 400;
-        else if (held.is(Items.CHARCOAL)) add = 400;
-        else if (held.is(Items.COAL_BLOCK)) add = 4000;
-        else if (held.is(Items.BLAZE_POWDER)) add = 600;
-        else if (held.is(Items.BLAZE_ROD)) add = 1200;
-
-        if (add <= 0 || fuel > 4000) return false;
-        held.shrink(1);
-        fuel += add;
-        setChanged();
-        return true;
-    }
-
-    public boolean insertInput(ItemStack held) {
-        if (!held.is(Items.IRON_INGOT)) return false;
-        if (!inputItem.isEmpty() && (!inputItem.is(Items.IRON_INGOT) || inputItem.getCount() >= inputItem.getMaxStackSize())) {
-            return false;
+    @Override
+    public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable net.minecraft.core.Direction side) {
+        if (cap == ForgeCapabilities.ITEM_HANDLER) {
+            return lazyItemHandler.cast();
         }
-        if (inputItem.isEmpty()) {
-            inputItem = held.split(1);
-        } else {
-            inputItem.grow(1);
-            held.shrink(1);
-        }
-        setChanged();
-        return true;
+        return super.getCapability(cap, side);
     }
 
-    public ItemStack takeOutput() {
-        if (outputItem.isEmpty()) return ItemStack.EMPTY;
-        ItemStack copy = outputItem.copy();
-        outputItem = ItemStack.EMPTY;
-        setChanged();
-        return copy;
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        lazyItemHandler = LazyOptional.of(() -> itemHandler);
     }
 
-    public static void tick(Level level, BlockPos pos, BlockState state, PiecHutniczyBlockEntity be) {
-        if (level.isClientSide) return;
-
-        boolean canSmelt = !be.inputItem.isEmpty()
-                && be.inputItem.is(Items.IRON_INGOT)
-                && (be.outputItem.isEmpty() || (be.outputItem.is(KowalstwoMod.ROZGRZANA_SZTABKA.get())
-                && be.outputItem.getCount() < be.outputItem.getMaxStackSize()));
-
-        boolean changed = false;
-
-        if (canSmelt && be.fuel > 0) {
-            be.fuel--;
-            be.progress++;
-            changed = true;
-
-            if (be.progress >= COOK_TIME_TOTAL) {
-                be.progress = 0;
-                be.inputItem.shrink(1);
-                if (be.outputItem.isEmpty()) {
-                    be.outputItem = new ItemStack(KowalstwoMod.ROZGRZANA_SZTABKA.get());
-                } else {
-                    be.outputItem.grow(1);
-                }
-            }
-        } else if (be.progress > 0) {
-            be.progress = Math.max(0, be.progress - 2);
-            changed = true;
-        }
-
-        if (changed) {
-            be.setChanged();
-        }
+    @Override
+    public void invalidateCaps() {
+        super.invalidateCaps();
+        lazyItemHandler.invalidate();
     }
 
     @Override
     protected void saveAdditional(CompoundTag tag) {
+        tag.put("inventory", itemHandler.serializeNBT());
+        tag.putInt("burnTime", burnTime);
+        tag.putInt("progress", progress);
         super.saveAdditional(tag);
-        tag.putInt("Fuel", fuel);
-        tag.putInt("Progress", progress);
-        if (!inputItem.isEmpty()) tag.put("Input", inputItem.save(new CompoundTag()));
-        if (!outputItem.isEmpty()) tag.put("Output", outputItem.save(new CompoundTag()));
     }
 
     @Override
     public void load(CompoundTag tag) {
         super.load(tag);
-        fuel = tag.getInt("Fuel");
-        progress = tag.getInt("Progress");
-        inputItem = tag.contains("Input") ? ItemStack.of(tag.getCompound("Input")) : ItemStack.EMPTY;
-        outputItem = tag.contains("Output") ? ItemStack.of(tag.getCompound("Output")) : ItemStack.EMPTY;
+        itemHandler.deserializeNBT(tag.getCompound("inventory"));
+        burnTime = tag.getInt("burnTime");
+        progress = tag.getInt("progress");
+    }
+
+    public void onRemoved(Level level, BlockPos pos) {
+        SimpleContainer inventory = new SimpleContainer(itemHandler.getSlots());
+        for (int i = 0; i < itemHandler.getSlots(); i++) {
+            inventory.setItem(i, itemHandler.getStackInSlot(i));
+        }
+        Containers.dropContents(level, pos, inventory);
+    }
+
+    public static void tick(Level level, BlockPos pos, BlockState state, PiecHutniczyBlockEntity be) {
+        boolean wasLit = state.getValue(BlockStateProperties.LIT);
+        boolean isLit = false;
+
+        ItemStack fuelStack = be.itemHandler.getStackInSlot(1);
+        if (be.burnTime > 0) {
+            be.burnTime--;
+            isLit = true;
+        } else if (!fuelStack.isEmpty()) {
+            int burn = ForgeHooks.getBurnTime(fuelStack, null);
+            if (burn > 0) {
+                be.burnTime = burn;
+                fuelStack.shrink(1);
+                isLit = true;
+            }
+        }
+
+        if (isLit) {
+            be.progress++;
+            if (be.progress >= be.maxProgress) {
+                be.progress = 0;
+            }
+        } else {
+            be.progress = 0;
+        }
+
+        if (wasLit != isLit) {
+            level.setBlock(pos, state.setValue(BlockStateProperties.LIT, isLit), 3);
+        }
+
+        setChanged(level, pos, state);
     }
 }
