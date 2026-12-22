@@ -1,29 +1,47 @@
 package com.kowalstwo;
 
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.world.item.Items;
 
 public final class KucieBalance {
-    private KucieBalance() {}
+    private KucieBalance() {
+    }
 
-    public static int getRequiredHits(ItemStack output) {
-        if (output.isEmpty()) {
-            return 8;
+    public static int getRequiredHits(ItemStack input) {
+        if (input.is(Items.COPPER_INGOT)) {
+            return 3;
         }
-        ResourceLocation id = ForgeRegistries.ITEMS.getKey(output.getItem());
-        if (id == null) {
-            return 8;
+        if (input.is(Items.GOLD_INGOT)) {
+            return 4;
         }
-        return switch (id.getPath()) {
-            case "noz_kowalski", "sztylet" -> 4;
-            case "toporek_drwala" -> 6;
-            case "ostrze_miecza", "miecz_kowalski", "kowalski_miecz" -> 9;
-            case "morgensztern", "buzdygan" -> 13;
-            case "poltorak" -> 17;
-            case "halabarda" -> 22;
-            case "miecz_dwureczny" -> 28;
-            default -> 8;
-        };
+        if (input.is(KowalstwoMod.ROZGRZANA_SZTABKA.get())) {
+            return 5;
+        }
+        if (input.is(KowalstwoMod.STALOWA_SZTABKA.get())) {
+            return 6;
+        }
+        if (input.is(KowalstwoMod.HARTOWANE_OSTRZE.get())) {
+            return 4;
+        }
+        return 5;
+    }
+
+    public static ItemStack getCraftResult(ItemStack input) {
+        if (input.is(Items.COPPER_INGOT)) {
+            return new ItemStack(KowalstwoMod.REKOJESC.get());
+        }
+        if (input.is(Items.GOLD_INGOT)) {
+            return new ItemStack(KowalstwoMod.KILOF_KOWALSKI.get());
+        }
+        if (input.is(KowalstwoMod.ROZGRZANA_SZTABKA.get())) {
+            return new ItemStack(KowalstwoMod.OSTRZE_MIECZA.get());
+        }
+        if (input.is(KowalstwoMod.HARTOWANE_OSTRZE.get())) {
+            return new ItemStack(KowalstwoMod.KOWALSKI_MIECZ.get());
+        }
+        if (input.is(KowalstwoMod.STALOWA_SZTABKA.get())) {
+            return new ItemStack(KowalstwoMod.TOPOR_KOWALSKI.get());
+        }
+        return ItemStack.EMPTY;
     }
 }
