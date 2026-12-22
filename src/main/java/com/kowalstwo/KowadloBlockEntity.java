@@ -1,6 +1,7 @@
 package com.kowalstwo;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -25,6 +26,10 @@ public class KowadloBlockEntity extends BlockEntity {
 
     public boolean hasWorkItem() {
         return !workItem.isEmpty();
+    }
+
+    public ItemStack getStoredItem() {
+        return workItem;
     }
 
     public ItemStack getWorkItem() {
@@ -58,7 +63,7 @@ public class KowadloBlockEntity extends BlockEntity {
 
         if (level instanceof ServerLevel serverLevel) {
             serverLevel.sendParticles(
-                    net.minecraft.core.particles.ParticleTypes.CRIT,
+                    ParticleTypes.CRIT,
                     worldPosition.getX() + 0.5,
                     worldPosition.getY() + 1.05,
                     worldPosition.getZ() + 0.5,
