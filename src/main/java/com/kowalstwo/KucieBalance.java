@@ -18,7 +18,7 @@ public final class KucieBalance {
         return switch (id.getPath()) {
             case "noz_kowalski", "sztylet" -> 4;
             case "toporek_drwala" -> 6;
-            case "miecz_kowalski" -> 9;
+            case "ostrze_miecza", "miecz_kowalski", "kowalski_miecz" -> 9;
             case "morgensztern", "buzdygan" -> 13;
             case "poltorak" -> 17;
             case "halabarda" -> 22;
